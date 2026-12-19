@@ -5,9 +5,11 @@ const socket = io({
 });
 
 const nameScreen$ = document.querySelector('#name-screen');
+const waitingScreen$ = document.querySelector('#waiting-screen');
 const nameForm$ = document.querySelector('#name-form');
 const playerNameInput$ = document.querySelector('#player-name');
 const playerNameDisplay$ = document.querySelector('#player-name-display');
+const waitingPlayerName$ = document.querySelector('#waiting-player-name');
 const game$ = document.querySelector('#game');
 const emergencyMeeting$ = document.querySelector('#emergency-meeting');
 const enableSound$ = document.querySelector('#enable-sound');
@@ -26,6 +28,8 @@ let isImpostor = false;
 let killReadyAt = 0;
 let playerList = [];
 let killed = false;
+let hasJoinedGame = false;
+let hasGameStarted = false;
 
 const savedName = localStorage.getItem('among-us-player-name');
 if (savedName) {
@@ -46,9 +50,15 @@ nameForm$.addEventListener('submit', event => {
 	localStorage.setItem('among-us-player-name', name);
 	socket.emit('set-name', name);
 	playerNameDisplay$.textContent = `Playing as ${name}`;
+	waitingPlayerName$.textContent = `Welcome, ${name}.`;
 	document.title = `${name} | Among Us`;
 	nameScreen$.hidden = true;
-	game$.hidden = false;
+	if (hasGameStarted) {
+		game$.hidden = false;
+	} else {
+		waitingScreen$.hidden = false;
+	}
+	hasJoinedGame = true;
 });
 
 playerNameInput$.addEventListener('input', () => {
@@ -156,6 +166,22 @@ socket.on('progress', progress => {
 
 socket.on('player-list', players => {
 	playerList = players;
+});
+
+socket.on('game-started', () => {
+	hasGameStarted = true;
+	killed = false;
+	killReadyAt = 0;
+	kill$.disabled = false;
+	killCooldown$.textContent = '';
+	killPicker$.hidden = true;
+	deadScreen$.hidden = true;
+	emergencyMeeting$.style.display = '';
+
+	if (hasJoinedGame) {
+		waitingScreen$.hidden = true;
+		game$.hidden = false;
+	}
 });
 
 socket.on('killed', () => {

@@ -129,6 +129,9 @@ io.on('connection', socket => {
 
 		emitTaskProgress();
 		emitPlayerList();
+		for (const player of players) {
+			player.emit('game-started');
+		}
 	});
 
 	socket.on('kill', targetId => {

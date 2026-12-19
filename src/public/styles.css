@@ -8,6 +8,11 @@ h1 {
 	text-align: center;
 }
 
+#waiting-screen {
+	margin: 5rem auto;
+	text-align: center;
+}
+
 #name-form {
 	display: grid;
 	gap: 0.75rem;
