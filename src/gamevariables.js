@@ -23,5 +23,6 @@ const TASKS = [
 ];
 const N_TASKS = 5;
 const N_IMPOSTORS = 1;
+const T_COOLDOWN = 30;
 
-module.exports = { TASKS, N_TASKS, N_IMPOSTORS };
+module.exports = { TASKS, N_TASKS, N_IMPOSTORS, T_COOLDOWN };

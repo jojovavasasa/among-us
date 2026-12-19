@@ -33,6 +33,11 @@
 				<img src="/images/emergency-meeting.jpg" />
 			</button>
 
+			<button id="kill" type="button" hidden>
+				<img src="/images/kill.png" alt="Kill" />
+				<span id="kill-cooldown"></span>
+			</button>
+
 			<p>Progress is <span id="progress">0</span>% complete</p>
 			<div class="progress">
 				<div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: 0%"></div>
@@ -40,6 +45,19 @@
 
 			<h2>Tasks</h2>
 			<ol id="tasks"></ol>
+		</main>
+
+		<div id="kill-picker" hidden>
+			<div id="kill-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="kill-picker-title">
+				<h2 id="kill-picker-title">Choose who to kill</h2>
+				<div id="kill-targets"></div>
+				<button id="cancel-kill" type="button">Cancel</button>
+			</div>
+		</div>
+
+		<main id="dead-screen" hidden>
+			<h1>You were killed</h1>
+			<p>You have been removed from the game.</p>
 		</main>
 
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.min.js" integrity="sha512-eVL5Lb9al9FzgR63gDs1MxcDS2wFu3loYAgjIH0+Hg38tCS8Ag62dwKyH+wzDb+QauDpEZjXbMn11blw8cbTJQ==" crossorigin="anonymous"></script>

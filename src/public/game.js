@@ -15,6 +15,17 @@ const progress$ = document.querySelector('#progress');
 const progressBar$ = document.querySelector('.progress-bar');
 const report$ = document.querySelector('#report');
 const tasks$ = document.querySelector('#tasks');
+const kill$ = document.querySelector('#kill');
+const killCooldown$ = document.querySelector('#kill-cooldown');
+const killPicker$ = document.querySelector('#kill-picker');
+const killTargets$ = document.querySelector('#kill-targets');
+const cancelKill$ = document.querySelector('#cancel-kill');
+const deadScreen$ = document.querySelector('#dead-screen');
+
+let isImpostor = false;
+let killReadyAt = 0;
+let playerList = [];
+let killed = false;
 
 const savedName = localStorage.getItem('among-us-player-name');
 if (savedName) {
@@ -51,6 +62,38 @@ emergencyMeeting$.addEventListener('click', () => {
 	emergencyMeeting$.style.display = 'none';
 });
 
+kill$.addEventListener('click', () => {
+	if (Date.now() < killReadyAt || killed) {
+		return;
+	}
+
+	killTargets$.replaceChildren();
+	const targets = playerList.filter(
+		player => player.alive && !player.impostor && player.id !== socket.id
+	);
+
+	if (targets.length === 0) {
+		return;
+	}
+
+	for (const target of targets) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.textContent = target.name;
+		button.addEventListener('click', () => {
+			killPicker$.hidden = true;
+			socket.emit('kill', target.id);
+		});
+		killTargets$.appendChild(button);
+	}
+
+	killPicker$.hidden = false;
+});
+
+cancelKill$.addEventListener('click', () => {
+	killPicker$.hidden = true;
+});
+
 socket.on('tasks', tasks => {
 	// Remove existing tasks
 	while (tasks$.firstChild) {
@@ -85,6 +128,9 @@ socket.on('tasks', tasks => {
 
 socket.on('role', role => {
 	hideRole();
+	isImpostor = role === 'Impostor';
+	killed = false;
+	kill$.hidden = !isImpostor;
 	const role$ = document.createElement('a');
 	role$.classList.add('role');
 	role$.appendChild(
@@ -105,6 +151,38 @@ socket.on('progress', progress => {
 	progress$.innerHTML = (progress * 100).toFixed(0);
 	progressBar$.style.width = `${progress * 100}%`;
 });
+
+socket.on('player-list', players => {
+	playerList = players;
+});
+
+socket.on('killed', () => {
+	killed = true;
+	killPicker$.hidden = true;
+	game$.hidden = true;
+	deadScreen$.hidden = false;
+});
+
+socket.on('kill-result', result => {
+	if (!result.success) {
+		return;
+	}
+
+	killReadyAt = Date.now() + result.remainingMs;
+	updateKillCooldown();
+});
+
+function updateKillCooldown() {
+	const remaining = Math.max(0, killReadyAt - Date.now());
+	kill$.disabled = remaining > 0;
+	killCooldown$.textContent = remaining > 0
+		? ` ${Math.ceil(remaining / 1000)}`
+		: '';
+
+	if (remaining > 0) {
+		setTimeout(updateKillCooldown, 250);
+	}
+}
 
 /**
  * Sounds
