@@ -26,11 +26,23 @@ app.get('/admin', (req, res) => {
 app.use('/', express.static(path.join(__dirname, 'public')));
 
 io.on('connection', socket => {
+	socket.data.name = 'Anonymous';
+
 	console.log(
 		`A user connected with role: ${socket.handshake.query.role}, total: ${
 			io.of('/').sockets.size
 		}`
 	);
+
+	socket.on('set-name', name => {
+		if (typeof name !== 'string') {
+			return;
+		}
+
+		const trimmedName = name.trim().slice(0, 24);
+		socket.data.name = trimmedName || 'Anonymous';
+		console.log(`Player set name: ${socket.data.name}`);
+	});
 
 	socket.on('start-game', () => {
 		// Get player sockets

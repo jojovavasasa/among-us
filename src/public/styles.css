@@ -2,6 +2,39 @@ h1 {
 	font-family: 'Comic Sans MS';
 }
 
+#name-screen {
+	max-width: 24rem;
+	margin: 3rem auto;
+	text-align: center;
+}
+
+#name-form {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+#name-form label {
+	font-weight: 600;
+}
+
+#player-name {
+	width: 100%;
+	padding: 0.65rem 0.75rem;
+	border: 1px solid #aaa;
+	border-radius: 0.5rem;
+}
+
+#name-form button {
+	max-width: none;
+	width: 100%;
+	padding: 0.65rem;
+}
+
+#player-name-display {
+	font-weight: 600;
+}
+
 button {
 	width: 100%;
 	max-width: 10rem;

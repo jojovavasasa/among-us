@@ -4,12 +4,43 @@ const socket = io({
 	}
 });
 
+const nameScreen$ = document.querySelector('#name-screen');
+const nameForm$ = document.querySelector('#name-form');
+const playerNameInput$ = document.querySelector('#player-name');
+const playerNameDisplay$ = document.querySelector('#player-name-display');
+const game$ = document.querySelector('#game');
 const emergencyMeeting$ = document.querySelector('#emergency-meeting');
 const enableSound$ = document.querySelector('#enable-sound');
 const progress$ = document.querySelector('#progress');
 const progressBar$ = document.querySelector('.progress-bar');
 const report$ = document.querySelector('#report');
 const tasks$ = document.querySelector('#tasks');
+
+const savedName = localStorage.getItem('among-us-player-name');
+if (savedName) {
+	playerNameInput$.value = savedName;
+}
+
+nameForm$.addEventListener('submit', event => {
+	event.preventDefault();
+
+	const name = playerNameInput$.value.trim();
+	if (!name) {
+		playerNameInput$.setCustomValidity('Please enter a name.');
+		playerNameInput$.reportValidity();
+		return;
+	}
+
+	localStorage.setItem('among-us-player-name', name);
+	socket.emit('set-name', name);
+	playerNameDisplay$.textContent = `Playing as ${name}`;
+	nameScreen$.hidden = true;
+	game$.hidden = false;
+});
+
+playerNameInput$.addEventListener('input', () => {
+	playerNameInput$.setCustomValidity('');
+});
 
 report$.addEventListener('click', () => {
 	socket.emit('report');
