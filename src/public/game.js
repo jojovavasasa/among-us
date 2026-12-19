@@ -189,6 +189,7 @@ socket.on('killed', () => {
 	killPicker$.hidden = true;
 	game$.hidden = true;
 	deadScreen$.hidden = false;
+	playSound(SOUNDS.kill);
 });
 
 socket.on('kill-result', result => {
@@ -196,6 +197,7 @@ socket.on('kill-result', result => {
 		return;
 	}
 
+	playSound(SOUNDS.kill);
 	killReadyAt = Date.now() + result.remainingMs;
 	updateKillCooldown();
 });
@@ -225,6 +227,7 @@ async function wait(milliseconds) {
 const soundPlayer = new Audio();
 const SOUNDS = {
 	meeting: '/sounds/meeting.mp3',
+	kill: '/sounds/kill.mp3',
 	sabotage: '/sounds/sabotage.mp3',
 	start: '/sounds/start.mp3',
 	sussyBoy: '/sounds/sussy-boy.mp3',
