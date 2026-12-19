@@ -52,6 +52,7 @@ io.on('connection', socket => {
 	});
 
 	socket.on('disconnect', () => {
+		console.log(`Player disconnected: ${socket.data.name}`);
 		alivePlayerIds.delete(socket.id);
 		impostorIds.delete(socket.id);
 		killReadyAt.delete(socket.id);
@@ -67,7 +68,7 @@ io.on('connection', socket => {
 			}
 		}
 		const playerIds = players.map(player => player.id);
-		console.log('player sockets', players.length);
+		console.log('Players:', players.map(player => player.data.name).join(', '));
 		gameStarted = true;
 		alivePlayerIds = new Set(playerIds);
 		playerTaskIds = {};
@@ -80,10 +81,10 @@ io.on('connection', socket => {
 			if (socket.handshake.query.role === 'PLAYER') {
 				if (impostors.includes(id)) {
 					socket.emit('role', 'Impostor');
-					console.log(id, 'is impostor');
+					console.log(`${socket.data.name} is impostor`);
 				} else {
 					socket.emit('role', 'Crewmate');
-					console.log(id, 'is crew');
+					console.log(`${socket.data.name} is crew`);
 				}
 			}
 		}
@@ -175,6 +176,7 @@ io.on('connection', socket => {
 		}
 
 		target.emit('killed', { name: target.data.name });
+		console.log(`${socket.data.name} killed ${target.data.name}`);
 		io.emit('player-killed', {
 			id: targetId,
 			name: target.data.name

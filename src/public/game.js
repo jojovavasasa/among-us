@@ -30,6 +30,7 @@ let killed = false;
 const savedName = localStorage.getItem('among-us-player-name');
 if (savedName) {
 	playerNameInput$.value = savedName;
+	document.title = `${savedName} playing Among Us`;
 }
 
 nameForm$.addEventListener('submit', event => {
@@ -45,6 +46,7 @@ nameForm$.addEventListener('submit', event => {
 	localStorage.setItem('among-us-player-name', name);
 	socket.emit('set-name', name);
 	playerNameDisplay$.textContent = `Playing as ${name}`;
+	document.title = `${name} | Among Us`;
 	nameScreen$.hidden = true;
 	game$.hidden = false;
 });
